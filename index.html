@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Item Card</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        article[data-testid="test-todo-card"] {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            max-width: 460px;
+            width: 100%;
+            min-height: auto;
+        }
+
+        /* Header Section */
+        .todo-header {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="checkbox"][data-testid="test-todo-complete-toggle"] {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            cursor: pointer;
+            accent-color: #667eea;
+            margin-top: 2px;
+        }
+
+        input[type="checkbox"][data-testid="test-todo-complete-toggle"]:focus {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        label[for="todo-complete"] {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .todo-title-wrapper {
+            flex: 1;
+        }
+
+        h2[data-testid="test-todo-title"] {
+            font-size: 1.5rem;
+            color: #1a1a1a;
+            font-weight: 600;
+            line-height: 1.3;
+            transition: all 0.3s ease;
+            word-break: break-word;
+        }
+
+        h2[data-testid="test-todo-title"].completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            background: #ef4444;
+            color: #ffffff;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        span[data-testid="test-todo-priority"] {
+            display: inline-block;
+        }
+
+        /* Description */
+        p[data-testid="test-todo-description"] {
+            color: #666;
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            word-break: break-word;
+        }
+
+        /* Meta Information */
+        .todo-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9375rem;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: #1a1a1a;
+            min-width: 80px;
+        }
+
+        time[data-testid="test-todo-due-date"],
+        .time-remaining {
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        span[data-testid="test-todo-status"] {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #e0e7ff;
+            color: #4338ca;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        span[data-testid="test-todo-status"].done {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        /* Time Remaining */
+        .time-remaining-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .time-remaining {
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        /* Tags */
+        ul[data-testid="test-todo-tags"] {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        li[data-testid^="test-todo-tag-"] {
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Actions */
+        .todo-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        button[data-testid="test-todo-edit-button"],
+        button[data-testid="test-todo-delete-button"] {
+            padding: 0.625rem 1.25rem;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        button[data-testid="test-todo-edit-button"] {
+            background: #667eea;
+            color: #ffffff;
+        }
+
+        button[data-testid="test-todo-edit-button"]:hover {
+            background: #5568d3;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button[data-testid="test-todo-edit-button"]:active {
+            transform: scale(0.98);
+        }
+
+        button[data-testid="test-todo-edit-button"]:focus {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        button[data-testid="test-todo-delete-button"] {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        button[data-testid="test-todo-delete-button"]:hover {
+            background: #fecaca;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        button[data-testid="test-todo-delete-button"]:active {
+            transform: scale(0.98);
+        }
+
+        button[data-testid="test-todo-delete-button"]:focus {
+            outline: 3px solid #ef4444;
+            outline-offset: 2px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 640px) {
+            article[data-testid="test-todo-card"] {
+                padding: 1.5rem;
+            }
+
+            h2[data-testid="test-todo-title"] {
+                font-size: 1.25rem;
+            }
+
+            .todo-actions {
+                flex-direction: column;
+            }
+
+            button[data-testid="test-todo-edit-button"],
+            button[data-testid="test-todo-delete-button"] {
+                width: 100%;
+            }
+
+            .todo-header {
+                gap: 0.75rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            article[data-testid="test-todo-card"] {
+                padding: 1rem;
+                width: 100%;
+                min-width: 320px;
+            }
+
+            h2[data-testid="test-todo-title"] {
+                font-size: 1.125rem;
+            }
+
+            p[data-testid="test-todo-description"] {
+                font-size: 0.875rem;
+            }
+
+            .meta-item {
+                font-size: 0.875rem;
+            }
+
+            button[data-testid="test-todo-edit-button"],
+            button[data-testid="test-todo-delete-button"] {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Accessibility - Skip Link (hidden) */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #667eea;
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 100;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Focus visible for keyboard navigation */
+        button:focus-visible,
+        input:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        /* Screen reader only text */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+    <article data-testid="test-todo-card">
+        <div class="todo-header">
+            <input
+                type="checkbox"
+                id="todo-complete"
+                data-testid="test-todo-complete-toggle"
+                aria-label="Mark todo as complete"
+            >
+            <label for="todo-complete" class="todo-title-wrapper">
+                <h2 data-testid="test-todo-title">Build a reusable component library</h2>
+                <span
+                    data-testid="test-todo-priority"
+                    class="priority-badge"
+                    aria-label="Priority: High"
+                >
+                    High
+                </span>
+            </label>
+        </div>
+
+        <p data-testid="test-todo-description">
+            Create a comprehensive collection of accessible, reusable React components with comprehensive documentation and examples.
+        </p>
+
+        <div class="todo-meta">
+            <div class="meta-item">
+                <span class="meta-label">Status:</span>
+                <span
+                    data-testid="test-todo-status"
+                    aria-label="Status: In Progress"
+                >
+                    In Progress
+                </span>
+            </div>
+
+            <div class="meta-item">
+                <span class="meta-label">Due:</span>
+                <time
+                    data-testid="test-todo-due-date"
+                    datetime="2026-04-20"
+                    aria-label="Due date: April 20, 2026"
+                >
+                    Due Apr 20, 2026
+                </time>
+            </div>
+
+            <div class="meta-item">
+                <span class="meta-label">Remaining:</span>
+                <div class="time-remaining-wrapper">
+                    <div
+                        data-testid="test-todo-time-remaining"
+                        class="time-remaining"
+                        aria-live="polite"
+                        aria-label="Time remaining"
+                    ></div>
+                </div>
+            </div>
+        </div>
+
+        <ul data-testid="test-todo-tags" role="list">
+            <li data-testid="test-todo-tag-work">work</li>
+            <li data-testid="test-todo-tag-urgent">urgent</li>
+        </ul>
+
+        <div class="todo-actions">
+            <button
+                data-testid="test-todo-edit-button"
+                aria-label="Edit this todo item"
+            >
+                Edit
+            </button>
+            <button
+                data-testid="test-todo-delete-button"
+                aria-label="Delete this todo item"
+            >
+                Delete
+            </button>
+        </div>
+    </article>
+
+    <script>
+        // Get DOM elements
+        const checkbox = document.querySelector('[data-testid="test-todo-complete-toggle"]');
+        const title = document.querySelector('[data-testid="test-todo-title"]');
+        const status = document.querySelector('[data-testid="test-todo-status"]');
+        const timeRemainingEl = document.querySelector('[data-testid="test-todo-time-remaining"]');
+        const editBtn = document.querySelector('[data-testid="test-todo-edit-button"]');
+        const deleteBtn = document.querySelector('[data-testid="test-todo-delete-button"]');
+
+        // Fixed dates for testing
+        const dueDate = new Date('2026-04-20');
+        const currentDate = new Date('2026-04-10');
+
+        /**
+         * Calculate time remaining between two dates
+         * @param {Date} from - Start date
+         * @param {Date} to - End date
+         * @returns {string} Formatted time remaining string
+         */
+        function getTimeRemaining(from, to) {
+            const msPerDay = 24 * 60 * 60 * 1000;
+            const diffMs = to - from;
+            const diffDays = Math.ceil(diffMs / msPerDay);
+
+            if (diffDays <= 0) {
+                return 'Overdue';
+            } else if (diffDays === 1) {
+                return 'Due in 1 day';
+            } else {
+                return `Due in ${diffDays} days`;
+            }
+        }
+
+        /**
+         * Update time remaining display
+         */
+        function updateTimeRemaining() {
+            const timeStr = getTimeRemaining(currentDate, dueDate);
+            timeRemainingEl.textContent = timeStr;
+            timeRemainingEl.setAttribute('aria-label', `Time remaining: ${timeStr}`);
+        }
+
+        /**
+         * Handle checkbox toggle
+         */
+        checkbox.addEventListener('change', function() {
+            if (this.checked) {
+                title.classList.add('completed');
+                status.textContent = 'Done';
+                status.classList.add('done');
+                status.setAttribute('aria-label', 'Status: Done');
+            } else {
+                title.classList.remove('completed');
+                status.textContent = 'In Progress';
+                status.classList.remove('done');
+                status.setAttribute('aria-label', 'Status: In Progress');
+            }
+        });
+
+        /**
+         * Handle edit button click
+         */
+        editBtn.addEventListener('click', function() {
+            console.log('Edit button clicked for: Build a reusable component library');
+        });
+
+        /**
+         * Handle delete button click
+         */
+        deleteBtn.addEventListener('click', function() {
+            alert('Are you sure you want to delete this todo item?');
+        });
+
+        /**
+         * Initialize
+         */
+        // Update time remaining immediately
+        updateTimeRemaining();
+
+        // Update time remaining every 60 seconds
+        setInterval(updateTimeRemaining, 60000);
+
+        // Set initial focus to first interactive element (checkbox)
+        checkbox.focus();
+    </script>
+</body>
+</html>
